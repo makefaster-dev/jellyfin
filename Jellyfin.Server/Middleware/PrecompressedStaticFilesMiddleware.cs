@@ -124,7 +124,7 @@ public class PrecompressedStaticFilesMiddleware
         headers.Vary = HeaderNames.AcceptEncoding;
         if (sourceInfo.Name.Equals("index.html", StringComparison.Ordinal))
         {
-            headers.CacheControl = new StringValues("no-cache");
+            headers.CacheControl = new StringValues("public, max-age=60");
         }
 
         var ifNoneMatch = httpContext.Request.Headers.IfNoneMatch;

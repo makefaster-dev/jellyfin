@@ -225,7 +225,7 @@ namespace Jellyfin.Server
                         {
                             if (Path.GetFileName(context.File.Name).Equals("index.html", StringComparison.Ordinal))
                             {
-                                context.Context.Response.Headers.CacheControl = new StringValues("no-cache");
+                                context.Context.Response.Headers.CacheControl = new StringValues("public, max-age=60");
                             }
                         }
                     });
