@@ -17,6 +17,7 @@ using Jellyfin.Networking;
 using Jellyfin.Networking.HappyEyeballs;
 using Jellyfin.Server.Extensions;
 using Jellyfin.Server.HealthChecks;
+using Jellyfin.Server.Middleware;
 using Jellyfin.Server.Implementations.Extensions;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Configuration;
@@ -149,6 +150,11 @@ namespace Jellyfin.Server
                 options.FallBackToParentUICultures = true;
             });
 
+            if (_configuration.HostWebClient())
+            {
+                services.AddHostedService<WebAssetPrecompressionService>();
+            }
+
             services.AddHostedService<RecordingsHost>();
             services.AddHostedService<AutoDiscoveryHost>();
             services.AddHostedService<NfoUserDataSaver>();
@@ -209,6 +215,7 @@ namespace Jellyfin.Server
                         FileProvider = new PhysicalFileProvider(_serverConfigurationManager.ApplicationPaths.WebPath),
                         RequestPath = "/web"
                     });
+                    mainApp.UseMiddleware<PrecompressedStaticFilesMiddleware>();
                     mainApp.UseStaticFiles(new StaticFileOptions
                     {
                         FileProvider = new PhysicalFileProvider(_serverConfigurationManager.ApplicationPaths.WebPath),
@@ -218,7 +225,7 @@ namespace Jellyfin.Server
                         {
                             if (Path.GetFileName(context.File.Name).Equals("index.html", StringComparison.Ordinal))
                             {
-                                context.Context.Response.Headers.CacheControl = new StringValues("no-cache");
+                                context.Context.Response.Headers.CacheControl = new StringValues("public, max-age=60");
                             }
                         }
                     });
